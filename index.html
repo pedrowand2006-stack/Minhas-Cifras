@@ -108,7 +108,7 @@ function inicio(){
   parar();soltar();
   const lista=db.listas.find(l=>l.id===listaAtual);
   if(!lista)listaAtual='';
-  app.innerHTML=`<header><h1>🎸 Minhas Cifras</h1>
+  app.innerHTML=`<header><h1>🎸 Minhas Cifras <small style="font-size:12px;color:#999">v3</small></h1>
   <div class="row"><button id="nova">+ Música</button><button class="sec" id="nl">+ Playlist</button>
   <button class="sec" id="lote">Importar várias</button><button class="sec" id="exp">Backup</button><button class="sec" id="imp">Restaurar</button></div>
   <select id="sel"><option value="">Todas as músicas</option>${db.listas.map(l=>`<option value="${l.id}" ${l.id===listaAtual?'selected':''}>${esc(l.nome)} (${l.ids.length})</option>`).join('')}</select>
