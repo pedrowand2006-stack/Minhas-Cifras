@@ -3,29 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#faf8ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Minhas Cifras</title>
 <style>
-:root{--roxo:#6d28d9;--cifra:#9358ee;--linha:#24202c;--card:#0e0c12}
+:root{
+  --bg:#faf8ff;--surf:#fff;--txt:#18132a;--mut:#6f6885;--linha:#ebe5f7;
+  --roxo:#6d28d9;--roxo2:#8b5cf6;--tint:#f1eafe;--tint2:#e6dafd;--cifra:#6d28d9;
+  --vidro:rgba(250,248,255,.86);--vidro2:rgba(255,255,255,.9);
+  --sombra:0 1px 2px rgba(60,20,120,.05),0 6px 20px rgba(60,20,120,.06);
+  --sombra2:0 10px 40px rgba(60,20,120,.22);--perigo:#d4264f;
+}
+:root[data-tema=escuro]{
+  --bg:#0b0912;--surf:#15121f;--txt:#f3effc;--mut:#9b93b3;--linha:#272033;
+  --roxo:#7c3aed;--roxo2:#a78bfa;--tint:#221a38;--tint2:#2d2250;--cifra:#b794ff;
+  --vidro:rgba(11,9,18,.86);--vidro2:rgba(21,18,31,.92);
+  --sombra:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);
+  --sombra2:0 10px 40px rgba(0,0,0,.6);--perigo:#ff6b8a;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:#eee;font:16px system-ui,sans-serif;padding:0 14px calc(90px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;background:#000;padding:12px 0 8px;z-index:2;border-bottom:1px solid var(--linha)}
-h1{font-size:20px;margin:0 0 8px}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-button,.btn{background:var(--roxo);color:#fff;border:0;border-radius:8px;padding:10px 13px;font:inherit;cursor:pointer}
-button.sec{background:var(--card);border:1px solid var(--roxo)}
-input,textarea,select{width:100%;background:var(--card);color:#eee;border:1px solid var(--linha);border-radius:8px;padding:11px;font:inherit;margin:6px 0}
-textarea{font:14px ui-monospace,Menlo,Consolas,monospace;min-height:45vh;white-space:pre;overflow:auto}
-.item{display:flex;gap:6px;border-bottom:1px solid var(--linha);padding:8px 0;align-items:center}
-.item .t{flex:1;cursor:pointer;min-width:0}
-.item small{display:block;color:#999}
-#cifra{font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.45;white-space:pre;overflow-x:auto;padding-top:10px;padding-bottom:50vh}
-#cifra b{color:var(--cifra)}
-p.dica{color:#999;font-size:14px}
+html{color-scheme:light}
+:root[data-tema=escuro]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+#app{max-width:640px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom));position:relative}
+#app.ver{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+button{font:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .15s}
+button:active{transform:scale(.96)}
+svg{display:block}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.03em}
+.sub{margin:4px 0 0;color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;align-items:center}
+.rel{position:relative;z-index:30}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;padding:max(22px,env(safe-area-inset-top)) 0 16px}
+.ib{width:42px;height:42px;border-radius:50%;background:var(--surf);color:var(--txt);border:1px solid var(--linha);display:grid;place-items:center;box-shadow:var(--sombra);flex:none}
+.btn{background:linear-gradient(135deg,var(--roxo2),var(--roxo));color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(109,40,217,.28)}
+:root[data-tema=escuro] .btn{color:#fff}
+.ghost{background:var(--tint);color:var(--roxo);border-radius:14px;padding:12px 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+:root[data-tema=escuro] .ghost{color:var(--roxo2)}
+.ghost.perigo{color:var(--perigo)}
+.veu{position:fixed;inset:0;z-index:29}
+.menu{position:absolute;right:0;top:calc(100% - 8px);min-width:210px;background:var(--surf);border:1px solid var(--linha);border-radius:18px;padding:6px;box-shadow:var(--sombra2)}
+.veu[hidden],.menu[hidden]{display:none}
+.mi{display:flex;gap:12px;align-items:center;width:100%;background:none;color:var(--txt);padding:12px;border-radius:12px;text-align:left;font-weight:500}
+.mi:active{background:var(--tint)}
+.mi svg{color:var(--roxo)}
+.mi.perigo,.mi.perigo svg{color:var(--perigo)}
+.busca{position:relative;margin-bottom:14px}
+.busca svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+input,textarea{width:100%;background:var(--surf);color:var(--txt);border:1px solid var(--linha);border-radius:14px;padding:13px 14px;font:inherit;outline:none;box-shadow:var(--sombra)}
+input::placeholder,textarea::placeholder{color:var(--mut)}
+input:focus,textarea:focus{border-color:var(--roxo2);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.busca input{padding-left:44px;border-radius:999px}
+label.campo{display:block;margin:0 0 14px;font-size:13px;font-weight:600;color:var(--mut)}
+label.campo input,label.campo textarea{margin-top:6px;font-weight:400;font-size:16px;color:var(--txt)}
+textarea{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:48vh;white-space:pre;overflow:auto;resize:vertical}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 6px;padding:2px 16px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--surf);color:var(--txt);border:1px solid var(--linha);border-radius:999px;padding:8px 15px;font-weight:600;font-size:14px;box-shadow:var(--sombra)}
+.chip span{opacity:.6;margin-left:5px;font-weight:500}
+.chip.on{background:linear-gradient(135deg,var(--roxo2),var(--roxo));color:#fff;border-color:transparent}
+.chip.add{color:var(--roxo);border-style:dashed;box-shadow:none;background:none}
+:root[data-tema=escuro] .chip.add{color:var(--roxo2)}
+.acoes{display:flex;gap:8px;margin-bottom:14px}
+.acoes .ghost{flex:1;justify-content:center;padding:12px 8px;font-size:15px}
+.letra{font-size:12px;font-weight:700;color:var(--roxo);letter-spacing:.1em;margin:18px 4px 8px}
+:root[data-tema=escuro] .letra{color:var(--roxo2)}
+.item{display:flex;align-items:center;gap:12px;background:var(--surf);border:1px solid var(--linha);border-radius:18px;padding:10px 14px 10px 10px;margin-bottom:8px;cursor:pointer;box-shadow:var(--sombra);transition:transform .12s}
+.item:active{transform:scale(.985)}
+.item>svg{color:var(--mut);flex:none}
+.av{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:800;font-size:17px;color:var(--roxo);background:linear-gradient(135deg,var(--tint),var(--tint2))}
+:root[data-tema=escuro] .av{color:var(--roxo2)}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{width:36px;height:36px;border-radius:12px;background:var(--tint);color:var(--roxo);display:grid;place-items:center;flex:none}
+:root[data-tema=escuro] .mini{color:var(--roxo2)}
+.check{width:22px;height:22px;accent-color:var(--roxo);box-shadow:none;flex:none;padding:0}
+.vazio{text-align:center;color:var(--mut);padding:56px 20px}
+.vazio .av{margin:0 auto 14px;width:64px;height:64px;border-radius:20px}
+.rodape{text-align:center;color:var(--mut);font-size:12px;margin-top:26px;opacity:.7}
+.dica{color:var(--mut);font-size:14px;background:var(--tint);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.dica b{color:var(--txt)}
+.fab{position:fixed;right:max(18px,calc(50% - 302px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:20;background:linear-gradient(135deg,var(--roxo2),var(--roxo));color:#fff;border-radius:999px;padding:15px 22px 15px 18px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 10px 28px rgba(109,40,217,.45)}
+.cab{position:sticky;top:0;z-index:30;margin:0 -16px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:var(--vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;gap:10px}
+.cab .tt{flex:1;min-width:0}
+.cab .tt b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cab .tt small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cab h2{margin:0;font-size:20px;flex:1}
+.folha{background:var(--surf);border:1px solid var(--linha);border-radius:22px;padding:18px 16px;box-shadow:var(--sombra);margin-top:6px}
+#cifra{font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.55;white-space:pre;overflow-x:auto}
+#cifra b{color:var(--cifra);font-weight:700}
+.barra{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:616px;margin:0 auto;background:var(--vidro2);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--linha);border-radius:26px;padding:12px;box-shadow:var(--sombra2);display:grid;gap:10px}
+.tomrow{display:flex;align-items:center;gap:10px}
+.tomrow .passo{width:52px;height:46px;border-radius:16px;background:var(--tint);color:var(--roxo);display:grid;place-items:center;font-weight:700;flex:none}
+:root[data-tema=escuro] .tomrow .passo{color:var(--roxo2)}
+.tomrow .tomv{flex:1;height:46px;border-radius:16px;background:var(--bg);border:1px solid var(--linha);color:var(--txt);font-weight:700;font-size:17px}
+.tomrow .tomv small{font-weight:500;color:var(--mut);margin-right:6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.rolrow{display:flex;align-items:center;gap:10px}
+.play{width:46px;height:46px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--roxo2),var(--roxo));color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(109,40,217,.35)}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:99px;background:var(--tint2);padding:0;border:0;box-shadow:none;accent-color:var(--roxo)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--roxo);border:3px solid var(--surf);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--roxo);border:3px solid var(--surf)}
+.fb{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--roxo);font-weight:700;flex:none}
+:root[data-tema=escuro] .fb{color:var(--roxo2)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -33,6 +117,7 @@ p.dica{color:#999;font-size:14px}
 <script>
 'use strict';
 const CHAVE='minhasCifras.v1';
+const VERSAO='v5';
 const EXEMPLO={id:'ex',titulo:'Exemplo (pode apagar)',artista:'Teste',tom:0,texto:
 `[Intro] C  G/B  Am7  F
 
@@ -50,6 +135,35 @@ const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const app=document.getElementById('app');
 
+/* ---------- ícones e tema ---------- */
+const IC={
+  voltar:'<path d="m15 18-6-6 6-6"/>',chev:'<path d="m9 18 6-6-6-6"/>',
+  busca:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  mais:'<path d="M12 5v14M5 12h14"/>',menos:'<path d="M5 12h14"/>',
+  menu:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+  play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pausa:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  lua:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  cima:'<path d="m18 15-6-6-6 6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  editar:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  lixo:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  baixar:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',subir:'<path d="M12 15V3m0 0-4 4m4-4 4 4M4 21h16"/>',
+  lista:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  nota:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  proxima:'<path d="m9 18 6-6-6-6"/>',anterior:'<path d="m15 18-6-6 6-6"/>'
+};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+function aplicaTema(){
+  const t=db.tema==='escuro'?'escuro':'claro';
+  document.documentElement.dataset.tema=t;
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t==='escuro'?'#0b0912':'#faf8ff';
+}
+aplicaTema();
+function trocaTema(){db.tema=db.tema==='escuro'?'claro':'escuro';salvar();aplicaTema()}
+function menuToggle(menu,veu){
+  const abrir=menu.hidden;menu.hidden=!abrir;veu.hidden=!abrir;
+}
+
 /* ---------- acordes ---------- */
 const SUS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const BEM=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
@@ -57,6 +171,7 @@ const BASE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const ACORDE=/^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|º|°|ø|\d|\+|-|#|b|\([^()\s]*\))*(?:\/(?:[A-G][#b]?|\d{1,2}[+\-M]?))*(?:\([^()\s]*\))?$/;
 const NEUTRO=/^(\||%|-+|–|\(|\)|x\d+|\d+x|\(\d+x\)|\(x\d+\)|N\.C\.)$/i;
 const limpa=t=>t.replace(/^\((?=[A-G])/,'').replace(/^([^(]*)\)$/,'$1');
+const LINHA_TOM=/^(\s*tom\s*:\s*)([A-G][#b]?)(m?)(?![\w#])/i;
 function ehLinhaDeAcordes(l){
   const resto=l.replace(/^\s*(\[[^\]]*\]|(intro|solo|final|refr[aã]o|ponte)\s*:)/i,'');
   const t=resto.trim().split(/\s+/).filter(Boolean);
@@ -87,7 +202,6 @@ function linhaAcordes(l,semi,bemol){
   return saida;
 }
 const render=(texto,semi,bemol)=>texto.split('\n').map(l=>LINHA_TOM.test(l)?esc(l).replace(LINHA_TOM,(x,p,n,m)=>p+'<b>'+transpor(n,semi,bemol)+m+'</b>'):ehLinhaDeAcordes(l)?linhaAcordes(l,semi,bemol):esc(l)).join('\n');
-const LINHA_TOM=/^(\s*tom\s*:\s*)([A-G][#b]?)(m?)(?![\w#])/i;
 function tomDe(texto){
   for(const l of texto.split('\n')){const t=l.match(LINHA_TOM);if(t)return {nota:t[2],menor:t[3]}}
   for(const l of texto.split('\n')){
@@ -103,32 +217,60 @@ function tomDe(texto){
 let rolando=null,trava=null,listaAtual='';
 function parar(){cancelAnimationFrame(rolando);rolando=null}
 function soltar(){if(trava){trava.release().catch(()=>{});trava=null}}
+const semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 function inicio(){
-  parar();soltar();
+  parar();soltar();app.className='';
   const lista=db.listas.find(l=>l.id===listaAtual);
   if(!lista)listaAtual='';
-  app.innerHTML=`<header><h1>🎸 Minhas Cifras <small style="font-size:12px;color:#999">v3</small></h1>
-  <div class="row"><button id="nova">+ Música</button><button class="sec" id="nl">+ Playlist</button>
-  <button class="sec" id="lote">Importar várias</button><button class="sec" id="exp">Backup</button><button class="sec" id="imp">Restaurar</button></div>
-  <select id="sel"><option value="">Todas as músicas</option>${db.listas.map(l=>`<option value="${l.id}" ${l.id===listaAtual?'selected':''}>${esc(l.nome)} (${l.ids.length})</option>`).join('')}</select>
-  <input id="busca" placeholder="Buscar música ou artista">
-  ${lista?'<div class="row"><button class="sec" id="add">Adicionar música</button><button class="sec" id="del">Apagar playlist</button></div>':''}</header>
-  <div id="itens"></div><input type="file" id="arq" accept=".json" hidden>`;
+  app.innerHTML=`<div class="rel"><div class="topo"><div><h1>Minhas Cifras</h1>
+    <p class="sub">${db.musicas.length} música${db.musicas.length===1?'':'s'} · ${db.listas.length} playlist${db.listas.length===1?'':'s'}</p></div>
+    <div class="row"><button class="ib" id="tema" aria-label="Trocar tema"></button><button class="ib" id="mn" aria-label="Mais opções">${ic('menu')}</button></div></div>
+    <div class="menu" id="menu" hidden>
+      <button class="mi" id="lote">${ic('lista')}Importar várias</button>
+      <button class="mi" id="exp">${ic('baixar')}Fazer backup</button>
+      <button class="mi" id="imp">${ic('subir')}Restaurar backup</button>
+    </div></div><div class="veu" id="veu" hidden></div>
+  <div class="busca">${ic('busca',18)}<input id="busca" type="search" placeholder="Buscar música ou artista"></div>
+  <div class="chips"><button class="chip ${lista?'':'on'}" data-l="">Todas<span>${db.musicas.length}</span></button>
+    ${db.listas.map(l=>`<button class="chip ${l.id===listaAtual?'on':''}" data-l="${l.id}">${esc(l.nome)}<span>${l.ids.length}</span></button>`).join('')}
+    <button class="chip add" id="nl">+ Playlist</button></div>
+  ${lista?`<div class="acoes"><button class="ghost" id="add">${ic('mais',18)}Adicionar música</button><button class="ghost perigo" id="del">${ic('lixo',18)}Apagar playlist</button></div>`:''}
+  <div id="itens"></div>
+  <div class="rodape">Minhas Cifras · ${VERSAO}</div>
+  <button class="fab" id="nova">${ic('mais')}Música</button>
+  <input type="file" id="arq" accept=".json" hidden>`;
   const $=id=>document.getElementById(id);
+  const pintaTema=()=>{$('tema').innerHTML=ic(db.tema==='escuro'?'sol':'lua')};pintaTema();
+  $('tema').onclick=()=>{trocaTema();pintaTema()};
+  $('mn').onclick=()=>menuToggle($('menu'),$('veu'));
+  $('veu').onclick=()=>menuToggle($('menu'),$('veu'));
   function itens(){
-    const q=$('busca').value.toLowerCase();
+    const q=semAcento($('busca').value.toLowerCase().trim());
     let ms=lista?lista.ids.map(i=>db.musicas.find(m=>m.id===i)).filter(Boolean):[...db.musicas].sort((a,b)=>a.titulo.localeCompare(b.titulo));
-    ms=ms.filter(m=>(m.titulo+' '+m.artista).toLowerCase().includes(q));
-    $('itens').innerHTML=ms.map(m=>`<div class="item" data-id="${m.id}"><div class="t">${esc(m.titulo)}<small>${esc(m.artista)}</small></div>
-    ${lista?'<button class="sec" data-a="up">↑</button><button class="sec" data-a="rm">✕</button>':''}</div>`).join('')||'<p class="dica">Nenhuma música aqui ainda.</p>';
+    ms=ms.filter(m=>semAcento((m.titulo+' '+m.artista).toLowerCase()).includes(q));
+    if(!ms.length){
+      $('itens').innerHTML=`<div class="vazio"><div class="av">${ic('nota',28)}</div>${q?'Nada encontrado.':lista?'Essa playlist está vazia.<br>Toque em “Adicionar música”.':'Nenhuma música ainda.<br>Toque em “Música” para começar.'}</div>`;
+      return;
+    }
+    let ult='',h='';
+    ms.forEach((m,i)=>{
+      if(!lista&&!q){
+        const c=semAcento(m.titulo.trim()[0]||'#').toUpperCase();const L=/[A-Z]/.test(c)?c:'#';
+        if(L!==ult){ult=L;h+=`<div class="letra">${L}</div>`}
+      }
+      const av=lista?i+1:esc(semAcento(m.titulo.trim()[0]||'♪').toUpperCase());
+      h+=`<div class="item" data-id="${m.id}"><div class="av">${av}</div><div class="t"><b>${esc(m.titulo)}</b><small>${esc(m.artista||'—')}</small></div>${
+        lista?`<button class="mini" data-a="up" aria-label="Subir">${ic('cima',18)}</button><button class="mini" data-a="rm" aria-label="Remover da playlist">${ic('x',18)}</button>`:ic('chev',18)}</div>`;
+    });
+    $('itens').innerHTML=h;
   }
   itens();
   $('busca').oninput=itens;
-  $('sel').onchange=e=>{listaAtual=e.target.value;inicio()};
+  app.querySelectorAll('.chip[data-l]').forEach(c=>c.onclick=()=>{listaAtual=c.dataset.l;inicio()});
   $('itens').onclick=e=>{
     const it=e.target.closest('.item');if(!it)return;
-    const id=it.dataset.id,a=e.target.dataset.a;
+    const id=it.dataset.id,bt=e.target.closest('[data-a]'),a=bt&&bt.dataset.a;
     if(!a)return ver(id);
     const i=lista.ids.indexOf(id);
     if(a==='rm')lista.ids.splice(i,1);
@@ -146,8 +288,9 @@ function inicio(){
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
     a.download='backup-cifras.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    menuToggle($('menu'),$('veu'));
   };
-  $('imp').onclick=()=>$('arq').click();
+  $('imp').onclick=()=>{menuToggle($('menu'),$('veu'));$('arq').click()};
   $('arq').onchange=async e=>{
     try{
       const n=JSON.parse(await e.target.files[0].text());
@@ -164,10 +307,11 @@ function inicio(){
 
 const arruma=t=>t.replace(/\r/g,'').replace(/\t/g,'    ').replace(/\u00a0/g,' ');
 function importarVarias(){
-  app.innerHTML=`<header><div class="row"><button id="s">Importar</button><button class="sec" id="c">Cancelar</button></div></header>
+  parar();app.className='';
+  app.innerHTML=`<div class="cab"><button class="ib" id="c" aria-label="Voltar">${ic('voltar')}</button><h2>Importar várias</h2><button class="btn" id="s">Importar</button></div>
   <p class="dica">Antes de cada música, escreva uma linha assim:<br><b>### Nome da música - Artista</b><br>Embaixo, cole a cifra. Repita para as próximas.</p>
-  <input id="p" placeholder="Nome da playlist (opcional)">
-  <textarea id="x" wrap="off"></textarea>`;
+  <label class="campo">Playlist (opcional)<input id="p" placeholder="Nome da playlist"></label>
+  <textarea id="x" wrap="off" placeholder="### Eu Confesso - Católicas&#10;Tom: G&#10;..."></textarea>`;
   const $=i=>document.getElementById(i);
   const atual=db.listas.find(l=>l.id===listaAtual);
   if(atual)$('p').value=atual.nome;
@@ -194,22 +338,26 @@ function importarVarias(){
 }
 
 function escolher(lista){
-  app.innerHTML=`<header><h1>Adicionar a ${esc(lista.nome)}</h1><button id="ok">Concluir</button></header>`+
-  db.musicas.map(m=>`<label class="item"><input type="checkbox" style="width:auto" value="${m.id}" ${lista.ids.includes(m.id)?'checked':''}><span class="t">${esc(m.titulo)}<small>${esc(m.artista)}</small></span></label>`).join('');
-  app.querySelectorAll('input').forEach(c=>c.onchange=()=>{
+  app.className='';
+  app.innerHTML=`<div class="cab"><button class="ib" id="ok" aria-label="Voltar">${ic('voltar')}</button><div class="tt"><b>Adicionar músicas</b><small>${esc(lista.nome)}</small></div><button class="btn" id="ok2">Concluir</button></div>
+  <div style="margin-top:8px">`+
+  db.musicas.map(m=>`<label class="item"><div class="av">${esc(semAcento(m.titulo.trim()[0]||'♪').toUpperCase())}</div><span class="t"><b>${esc(m.titulo)}</b><small>${esc(m.artista||'—')}</small></span><input type="checkbox" class="check" value="${m.id}" ${lista.ids.includes(m.id)?'checked':''}></label>`).join('')+'</div>';
+  app.querySelectorAll('input.check').forEach(c=>c.onchange=()=>{
     if(c.checked)lista.ids.push(c.value);else lista.ids=lista.ids.filter(i=>i!==c.value);salvar();
   });
   document.getElementById('ok').onclick=inicio;
+  document.getElementById('ok2').onclick=inicio;
 }
 
 function editar(id){
-  parar();
+  parar();app.className='';
   const m=db.musicas.find(x=>x.id===id)||{titulo:'',artista:'',texto:'',tom:0};
-  app.innerHTML=`<header><div class="row"><button id="s">Salvar</button><button class="sec" id="c">Cancelar</button></div></header>
-  <input id="k" placeholder="Link do Cifra Club (opcional)" value="${esc(m.link||'')}">
-  <input id="t" placeholder="Nome da música" value="${esc(m.titulo)}">
-  <input id="a" placeholder="Artista" value="${esc(m.artista)}">
-  <textarea id="x" wrap="off" placeholder="Cole aqui a cifra (acordes em cima da letra)"></textarea>`;
+  app.innerHTML=`<div class="cab"><button class="ib" id="c" aria-label="Cancelar">${ic('voltar')}</button><h2>${id?'Editar música':'Nova música'}</h2><button class="btn" id="s">Salvar</button></div>
+  <div style="margin-top:8px">
+  <label class="campo">Link do Cifra Club (opcional)<input id="k" placeholder="https://www.cifraclub.com.br/..." value="${esc(m.link||'')}"></label>
+  <label class="campo">Música<input id="t" placeholder="Nome da música" value="${esc(m.titulo)}"></label>
+  <label class="campo">Artista<input id="a" placeholder="Artista" value="${esc(m.artista)}"></label>
+  <label class="campo">Cifra<textarea id="x" wrap="off" placeholder="Cole aqui a cifra (acordes em cima da letra)"></textarea></label></div>`;
   const $=i=>document.getElementById(i);
   $('x').value=m.texto;
   $('k').oninput=()=>{
@@ -233,12 +381,25 @@ function ver(id){
   const m=db.musicas.find(x=>x.id===id);
   const lista=db.listas.find(l=>l.id===listaAtual);
   const pos=lista?lista.ids.indexOf(id):-1;
-  app.innerHTML=`<header><div class="row"><button id="v">←</button><div style="flex:1"><b>${esc(m.titulo)}</b><br><small>${esc(m.artista)}</small></div>
-  ${pos>0?'<button class="sec" id="ant">‹</button>':''}${pos>=0&&pos<lista.ids.length-1?'<button class="sec" id="prox">›</button>':''}</div>
-  <div class="row" style="margin-top:8px"><button id="menos">− ½</button><button class="sec" id="tom"></button><button id="mais">+ ½</button>
-  <button class="sec" id="fm">A−</button><button class="sec" id="fM">A+</button></div>
-  <div class="row" style="margin-top:6px"><button id="rolar">▶ Rolar</button><input type="range" id="vel" min="5" max="60" value="${m.vel||15}" style="flex:1;width:auto;accent-color:var(--roxo)">
-  <button class="sec" id="ed">Editar</button><button class="sec" id="ap">Apagar</button></div></header><div id="cifra"></div>`;
+  app.className='ver';
+  app.innerHTML=`<div class="cab"><button class="ib" id="v" aria-label="Voltar">${ic('voltar')}</button>
+    <div class="tt"><b>${esc(m.titulo)}</b><small>${esc(m.artista||'—')}</small></div>
+    ${pos>0?`<button class="ib" id="ant" aria-label="Música anterior">${ic('anterior')}</button>`:''}${pos>=0&&pos<lista.ids.length-1?`<button class="ib" id="prox" aria-label="Próxima música">${ic('proxima')}</button>`:''}
+    <button class="ib" id="mn" aria-label="Mais opções">${ic('menu')}</button>
+    <div class="menu" id="menu" hidden>
+      <button class="mi" id="ed">${ic('editar')}Editar cifra</button>
+      <button class="mi perigo" id="ap">${ic('lixo')}Apagar música</button>
+    </div></div><div class="veu" id="veu" hidden></div>
+  <div class="folha"><div id="cifra"></div></div>
+  <div style="height:45vh"></div>
+  <div class="barra">
+    <div class="tomrow"><button class="passo" id="menos" aria-label="Descer meio tom">${ic('menos')}</button>
+      <button class="tomv" id="tom" aria-label="Voltar ao tom original"></button>
+      <button class="passo" id="mais" aria-label="Subir meio tom">${ic('mais')}</button></div>
+    <div class="rolrow"><button class="play" id="rolar" aria-label="Rolagem automática">${ic('play')}</button>
+      <input type="range" id="vel" min="5" max="60" value="${m.vel||15}" aria-label="Velocidade da rolagem">
+      <button class="fb" id="fm" aria-label="Diminuir letra">A−</button><button class="fb" id="fM" aria-label="Aumentar letra">A+</button></div>
+  </div>`;
   const $=i=>document.getElementById(i);
   const orig=tomDe(m.texto);
   function pintar(){
@@ -246,9 +407,9 @@ function ver(id){
     if(orig){
       const n=nota(orig.nota,m.tom,true);
       if(m.tom)bemol=(orig.menor?['C','D','F','G','Bb','Eb','Ab']:['F','Bb','Eb','Ab','Db']).includes(n);
-      rotulo='Tom: '+transpor(orig.nota,m.tom,bemol)+orig.menor;
+      rotulo=transpor(orig.nota,m.tom,bemol)+orig.menor;
     }
-    $('tom').textContent=rotulo;
+    $('tom').innerHTML=`<small>Tom</small>${esc(rotulo)}`;
     $('cifra').style.fontSize=db.fonte+'px';
     $('cifra').innerHTML=render(m.texto,m.tom,bemol);
   }
@@ -261,8 +422,8 @@ function ver(id){
   $('fm').onclick=()=>fonte(-1);$('fM').onclick=()=>fonte(1);
   $('vel').onchange=e=>{m.vel=+e.target.value;salvar()};
   $('rolar').onclick=async()=>{
-    if(rolando){parar();soltar();$('rolar').textContent='▶ Rolar';return}
-    $('rolar').textContent='❚❚ Parar';
+    if(rolando){parar();soltar();$('rolar').innerHTML=ic('play');return}
+    $('rolar').innerHTML=ic('pausa');
     try{trava=await navigator.wakeLock.request('screen')}catch(e){}
     let antes=performance.now(),resto=0;
     const passo=agora=>{
@@ -272,9 +433,11 @@ function ver(id){
     };
     rolando=requestAnimationFrame(passo);
   };
+  $('mn').onclick=()=>menuToggle($('menu'),$('veu'));
+  $('veu').onclick=()=>menuToggle($('menu'),$('veu'));
   $('v').onclick=inicio;
   $('ed').onclick=()=>editar(id);
-  $('ap').onclick=()=>{if(!confirm('Apagar esta música?'))return;db.musicas=db.musicas.filter(x=>x!==m);db.listas.forEach(l=>l.ids=l.ids.filter(i=>i!==id));salvar();inicio()};
+  $('ap').onclick=()=>{menuToggle($('menu'),$('veu'));if(!confirm('Apagar esta música?'))return;db.musicas=db.musicas.filter(x=>x!==m);db.listas.forEach(l=>l.ids=l.ids.filter(i=>i!==id));salvar();inicio()};
   if($('ant'))$('ant').onclick=()=>ver(lista.ids[pos-1]);
   if($('prox'))$('prox').onclick=()=>ver(lista.ids[pos+1]);
 }
